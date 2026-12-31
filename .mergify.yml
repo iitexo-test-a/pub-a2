@@ -1,13 +1,15 @@
 pull_request_rules:
-  - name: copy patches to the low branch
+  - name: keep contributions up to date
     conditions:
-      - label = f1-copy
+      - title ~= ^f1 u
+      - "#commits-behind > 0"
     actions:
-      copy:
-        branches:
-          - f1-low
+      update:
+merge_protections_settings:
+  auto_merge_conditions:
+    - base = f1-low
 merge_protections:
-  - name: the build passes
+  - name: the word of the build
     if: true
     success_conditions:
-      - check-success = build
+      - check-success = f1-word
