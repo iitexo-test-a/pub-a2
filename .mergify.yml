@@ -1,18 +1,19 @@
-queue_rules:
-  - name: early
-    branch_protection_injection_mode: merge
-    queue_conditions:
-      - title ~= ^f1 qa
-    merge_method: merge
-  - name: plain
-    queue_conditions:
-      - title ~= ^f1 qb
-    merge_method: merge
+pull_request_rules:
+  - name: approve what goes to the low branch
+    conditions:
+      - base = f1-low
+      - title ~= ^f1 g
+    actions:
+      review:
+        type: APPROVE
+        message: fine for f1-low
 merge_protections_settings:
   auto_merge_conditions:
-    - title ~= ^f1 q
+    - base = main
+    - title ~= ^f1 g
 merge_protections:
-  - name: a title of ours
-    if: true
+  - name: one approval for main
+    if:
+      - base = main
     success_conditions:
-      - title ~= f1
+      - "#approved-reviews-by >= 1"
