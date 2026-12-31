@@ -1,16 +1,24 @@
 pull_request_rules:
-  - name: keep contributions up to date
+  - name: copy patches to the low branch
+    conditions:
+      - label = f1-copy
+    actions:
+      copy:
+        branches:
+          - f1-low
+  - name: copy everything to the low branch
     conditions:
       - base = main
-      - title ~= ^f1 u
+      - title ~= ^f1 y
     actions:
-      update:
-        bot_account: "{{ author }}"
+      copy:
+        branches:
+          - f1-low
 merge_protections_settings:
-  auto_merge_conditions: true
+  auto_merge_conditions:
+    - head ~= ^mergify/bp/
 merge_protections:
-  - name: Enforce title
-    if:
-      - base = main
+  - name: the build passes
+    if: true
     success_conditions:
-      - -title ~= ^(WIP|f1 [uqv])
+      - check-success = build
