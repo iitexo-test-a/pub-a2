@@ -1,13 +1,18 @@
-pull_request_rules:
-  - name: copy patches to the low branch
-    conditions:
-      - label = f1-copy
-    actions:
-      copy:
-        branches:
-          - f1-low
+queue_rules:
+  - name: early
+    branch_protection_injection_mode: merge
+    queue_conditions:
+      - title ~= ^f1 qa
+    merge_method: merge
+  - name: plain
+    queue_conditions:
+      - title ~= ^f1 qb
+    merge_method: merge
+merge_protections_settings:
+  auto_merge_conditions:
+    - title ~= ^f1 q
 merge_protections:
-  - name: the build passes
+  - name: a title of ours
     if: true
     success_conditions:
-      - check-success = build
+      - title ~= f1
