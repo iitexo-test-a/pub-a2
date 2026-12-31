@@ -1,0 +1,3 @@
+f1 seed 1
+line two of the seed file
+line three of the seed file
