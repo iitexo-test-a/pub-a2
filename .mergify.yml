@@ -1,21 +1,6 @@
-pull_request_rules:
-  - name: dismiss stale approvals
-    conditions:
-      - base = main
-    actions:
-      dismiss_reviews:
-        approved: true
-        changes_requested: false
-merge_protections_settings:
-  auto_merge_conditions: true
-merge_protections:
-  - name: Review
-    if:
-      - base = main
-    success_conditions:
-      - "#approved-reviews-by >= 1"
-  - name: Changelog Update
-    if:
-      - files ~= ^package/
-    success_conditions:
-      - files ~= CHANGELOG.md
+queue_rules:
+  - name: default
+    queue_conditions:
+      - -title ~= ^WIP
+    merge_conditions: []
+    merge_method: merge
