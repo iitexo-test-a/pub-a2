@@ -1,0 +1,16 @@
+name: probe
+on: pull_request
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DEMO: ${{ secrets.F1_DEMO }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -n "$DEMO" ]; then echo "::notice::secret there: yes"; else echo "::notice::secret there: no"; fi
+          SHA=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/marker-$GITHUB_RUN_ID" -f sha="$SHA" >/dev/null && echo "::notice::marker branch: done"
