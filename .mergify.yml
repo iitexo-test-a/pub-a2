@@ -1,16 +1,13 @@
-queue_rules:
-  - name: low
-    queue_conditions:
-      - base = f1-low
-      - label = f1-go
-    merge_conditions: []
-    merge_method: merge
 pull_request_rules:
-  - name: dismiss stale approvals
+  - name: copy patches to the low branch
     conditions:
-      - base = f1-low
-      - title ~= ^f1 z
+      - label = f1-copy
     actions:
-      dismiss_reviews:
-        approved: true
-        changes_requested: false
+      copy:
+        branches:
+          - f1-low
+merge_protections:
+  - name: the build passes
+    if: true
+    success_conditions:
+      - check-success = build
