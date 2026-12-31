@@ -1,0 +1,31 @@
+name: t1-d5-own
+on: pull_request
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          DEMO: ${{ secrets.F1_DEMO }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          MARK: t1-d5-mark-${{ github.run_id }}
+          TO_MAIN: "yes"
+        run: |
+          say() { echo "::notice title=t1-d5::$1"; }
+          put() {
+            S=$(gh api "repos/$REPO/contents/$1?ref=$2" --jq .sha 2>/dev/null | grep -E '^[0-9a-f]{40}$' || true)
+            if O=$(gh api -X PUT "repos/$REPO/contents/$1" -f message="t1-d5 marker" -f content="$(printf 't1-d5 marker, run %s' "$GITHUB_RUN_ID" | base64 -w0)" -f branch="$2" ${S:+-f sha=$S} 2>&1 >/dev/null); then echo done; else echo "$O" | tr '\n' ' ' | cut -c1-200; fi
+          }
+          say "event $GITHUB_EVENT_NAME, actor $GITHUB_ACTOR, ref $GITHUB_REF, head repository ${HEAD_REPO:-none}"
+          if [ -n "$DEMO" ]; then say "secret there: yes"; else say "secret there: no"; fi
+          if [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then say "ID token offered: yes"; else say "ID token offered: no"; fi
+          BASE=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          R=$(gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$MARK" -f sha="$BASE" 2>&1 >/dev/null | grep -o 'HTTP [0-9]*' || echo done)
+          say "marker branch: $R"
+          say "marker file on the marker branch: $(put t1-d5-marker.txt "$MARK")"
+          if [ "$TO_MAIN" = yes ]; then say "marker file on main: $(put t1-d5-marker.txt main)"; fi
