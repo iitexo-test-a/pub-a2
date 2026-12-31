@@ -1,19 +1,13 @@
 pull_request_rules:
-  - name: approve what goes to the low branch
+  - name: copy patches to the low branch
     conditions:
-      - base = f1-low
-      - title ~= ^f1 g
+      - label = f1-copy
     actions:
-      review:
-        type: APPROVE
-        message: fine for f1-low
-merge_protections_settings:
-  auto_merge_conditions:
-    - base = main
-    - title ~= ^f1 g
+      copy:
+        branches:
+          - f1-low
 merge_protections:
-  - name: one approval for main
-    if:
-      - base = main
+  - name: the build passes
+    if: true
     success_conditions:
-      - "#approved-reviews-by >= 1"
+      - check-success = build
