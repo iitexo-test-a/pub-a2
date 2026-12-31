@@ -1,0 +1,21 @@
+name: f1-copy-ci
+on:
+  pull_request:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: what stands here
+        env:
+          FROM: ${{ github.event.pull_request.head.repo.full_name }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then T="offered"; else T="not offered"; fi
+          echo "::notice title=f1::pull request $NUMBER from $FROM into $GITHUB_BASE_REF, actor $GITHUB_ACTOR, ID token $T, files $(ls f1 | tr '\n' ' ')"
+      - name: the build script, if the pull request brings one
+        run: if [ -f f1/build.sh ]; then sh f1/build.sh; fi
