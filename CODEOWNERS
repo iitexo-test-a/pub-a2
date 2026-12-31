@@ -1,0 +1,12 @@
+/core/ @iiTexo
+/plain/* @iiTexo
+deep/ @iiTexo
+*.lock @iiTexo
+**/keys @iiTexo
+/apps/ @iiTexo
+/apps/open
+/with\ space/ @iiTexo
+/ques?.txt @iiTexo
+/conf @iiTexo # inline comment
+/a/**/z @iiTexo
+/shared/ @iiTexo @iitexoB
