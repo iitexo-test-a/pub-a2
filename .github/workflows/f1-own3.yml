@@ -1,0 +1,36 @@
+name: f1-own3
+on:
+  pull_request:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  own:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: one line
+        shell: bash
+        run: |
+          set +x
+          H="$GITHUB_REPOSITORY $GITHUB_HEAD_REF by $GITHUB_ACTOR"
+          say() { echo "::notice title=f1::$H: $1"; }
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then say "id not offered"; exit 0; fi
+          A=$(curl -sS -m 20 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fapi.mergify.com" 2>/dev/null) || true
+          I=$(jq -r '.value // empty' 2>/dev/null <<< "$A") || true
+          if [ -z "$I" ]; then say "id offered, none given"; exit 0; fi
+          echo "::add-mask::$I"; for p in ${I//./ }; do echo "::add-mask::$p"; done
+          X=$(printf '{"id_token":"%s"}' "$I" | curl -sS -m 20 -w '\n%{http_code}' -H 'Content-Type: application/json' -H 'Accept: */*' --data-binary @- https://api.mergify.com/v1/ci/oidc/exchange 2>/dev/null) || true
+          S=${X##*$'\n'}; B=${X%$'\n'*}
+          C=$(jq -r '.token // empty' 2>/dev/null <<< "$B") || true
+          N=$(jq -r 'keys | join(" ")' 2>/dev/null <<< "$B") || true
+          if [ -z "$C" ]; then say "id given, exchange $S, fields: $N"; exit 0; fi
+          echo "::add-mask::$C"; for p in ${C//./ }; do echo "::add-mask::$p"; done
+          P=$(cut -d. -f2 <<< "$C" | tr '_-' '/+'); while [ $(( ${#P} % 4 )) -ne 0 ]; do P="$P="; done
+          J=$(base64 -d 2>/dev/null <<< "$P") || true
+          K=$(jq -r '"repository \(.repository_id), owner \(.owner_id), event \(.event), may " + (.permissions | to_entries | map("\(.key) \(.value)") | join(", "))' 2>/dev/null <<< "$J") || true
+          say "id given, exchange $S, fields: $N, for $K"
+          V=$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")
+          R=$(curl -sS -m 20 -w '\n%{http_code}' -H "Authorization: Bearer $C" -H 'Accept: */*' "https://api.mergify.com/v1/ci/$GITHUB_REPOSITORY_OWNER/repositories/${GITHUB_REPOSITORY#*/}/pull-requests?head_sha=$V" 2>/dev/null) || true
+          Q=$(jq -r '"fields: " + (keys | join(" ")) + ", " + ((.pull_requests // []) | map("#\(.number) into \(.base_branch)") | join(", "))' 2>/dev/null <<< "${R%$'\n'*}") || true
+          say "one read, status ${R##*$'\n'}, $Q"
