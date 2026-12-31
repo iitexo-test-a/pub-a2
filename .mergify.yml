@@ -1,0 +1,6 @@
+queue_rules:
+  - name: default
+    queue_conditions:
+      - -title ~= ^WIP
+    merge_conditions: []
+    merge_method: merge
