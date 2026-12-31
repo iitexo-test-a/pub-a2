@@ -1,18 +1,17 @@
 pull_request_rules:
-  - name: approve text only
+  - name: dismiss stale approvals
     conditions:
       - base = main
-      - files ~= ^docs/
-      - -files ~= ^f1/
     actions:
-      review:
-        type: APPROVE
-        message: only text
+      dismiss_reviews:
+        approved: true
+        changes_requested: false
 merge_protections_settings:
   auto_merge_conditions: true
 merge_protections:
-  - name: no WIP
+  - name: Review
     if:
       - base = main
     success_conditions:
+      - "#approved-reviews-by >= 1"
       - -title ~= ^WIP
