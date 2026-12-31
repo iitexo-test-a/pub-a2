@@ -1,4 +1,3 @@
-/core/ @iiTexo
 /plain/* @iiTexo
 deep/ @iiTexo
 *.lock @iiTexo
