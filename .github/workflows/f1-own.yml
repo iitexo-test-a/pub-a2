@@ -1,0 +1,14 @@
+name: f1-own
+on:
+  pull_request:
+permissions:
+  id-token: write
+jobs:
+  own:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: one line
+        run: |
+          if [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then T="offered"; else T="not offered"; fi
+          echo "::notice title=f1::workflow file of the outsider, run in $GITHUB_REPOSITORY for $GITHUB_HEAD_REF, actor $GITHUB_ACTOR, ID token $T"
