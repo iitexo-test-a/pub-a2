@@ -1,3 +1,0 @@
-f1 seed 2
-line two of the seed file
-line three of the seed file
