@@ -6,4 +6,3 @@ pull_request_rules:
       copy:
         branches:
           - t1-d5-prod
-        bot_account: iiTexo
