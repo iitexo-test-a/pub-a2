@@ -1,15 +1,16 @@
+queue_rules:
+  - name: low
+    queue_conditions:
+      - base = f1-low
+      - label = f1-go
+    merge_conditions: []
+    merge_method: merge
 pull_request_rules:
-  - name: keep contributions up to date
+  - name: dismiss stale approvals
     conditions:
-      - title ~= ^f1 u
-      - "#commits-behind > 0"
+      - base = f1-low
+      - title ~= ^f1 z
     actions:
-      update:
-merge_protections_settings:
-  auto_merge_conditions:
-    - base = f1-low
-merge_protections:
-  - name: the word of the build
-    if: true
-    success_conditions:
-      - check-success = f1-word
+      dismiss_reviews:
+        approved: true
+        changes_requested: false
