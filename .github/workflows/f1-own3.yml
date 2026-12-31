@@ -9,6 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: is it there
+        shell: bash
+        env:
+          D: ${{ secrets.F1_DEMO }}
+        run: |
+          set +x
+          if [ -n "$D" ]; then Y=yes; else Y=no; fi; unset D
+          echo "::notice title=f1::$GITHUB_REPOSITORY $GITHUB_HEAD_REF by $GITHUB_ACTOR: F1_DEMO there: $Y"
       - name: one line
         shell: bash
         run: |
