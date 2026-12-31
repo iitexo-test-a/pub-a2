@@ -1,0 +1,9 @@
+name: f1 ci
+on: pull_request
+permissions: {}
+jobs:
+  line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "f1 ci"
