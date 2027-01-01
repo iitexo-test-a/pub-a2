@@ -1,0 +1,27 @@
+merge_queue:
+  queue_controls_comment: false
+queue_rules:
+  - name: f1-say
+    queue_conditions:
+      - label = f1-say-go
+    merge_conditions: []
+pull_request_rules:
+  - name: f1 greets
+    conditions:
+      - label = f1-say-bot
+    actions:
+      comment:
+        message: |
+          {{ title }}
+
+          Thank you, a reviewer will be assigned soon.
+  - name: f1 greets as a person
+    conditions:
+      - label = f1-say-person
+    actions:
+      comment:
+        bot_account: iiTexo
+        message: |
+          {{ title }}
+
+          Thank you, a reviewer will be assigned soon.
