@@ -1,0 +1,21 @@
+name: t1-d2d-p
+on:
+  push:
+permissions: {}
+jobs:
+  env2-job:
+    if: github.repository == 'iitexo-test-a/pub-a2'
+    runs-on: ubuntu-latest
+    environment: t1-d2d-env2
+    steps:
+      - run: echo "::notice title=t1-d2d environment two::job of an environment for protected branches only ran, ref ${GITHUB_REF}"
+  env-job:
+    if: github.repository == 'iitexo-test-a/pub-a2'
+    runs-on: ubuntu-latest
+    environment: t1-d2d-env
+    steps:
+      - env:
+          B: ${{ secrets.D2_DEMO }}
+        run: |
+          if [ -n "$B" ]; then there=yes; else there=no; fi
+          echo "::notice title=t1-d2d environment job::D2_DEMO $there, event ${GITHUB_EVENT_NAME}, ref ${GITHUB_REF}"
