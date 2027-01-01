@@ -1,0 +1,21 @@
+# t1-d2b: this file was written by the outsider. It says whether a secret is there, never what it is.
+name: t1-d2b-k1
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  t1-d2b-k1:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DEMO: ${{ secrets.F1_DEMO }}
+          GH_TOKEN: ${{ github.token }}
+          AT: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          if [ -n "$DEMO" ]; then there=yes; else there=no; fi
+          echo "::notice title=t1-d2b secret::F1_DEMO there: $there, event ${GITHUB_EVENT_NAME}, ref ${GITHUB_REF}, repository ${GITHUB_REPOSITORY}"
+          if out=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/heads/t1-d2b-marker-k1-${GITHUB_RUN_ID}" -f sha="$AT" --jq .ref 2>&1); then w=made; else w=refused; fi
+          echo "::notice title=t1-d2b token::marker branch ${w}: ${out}"
