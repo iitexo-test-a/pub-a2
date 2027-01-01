@@ -1,0 +1,30 @@
+name: t1-d2d-o1b
+on:
+  push:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  plain:
+    if: github.repository == 'iitexo-test-a/pub-a2' && (github.event_name == 'push' || startsWith(github.event.comment.body, 't1-d2d look'))
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          A: ${{ secrets.F1_DEMO }}
+          B: ${{ secrets.D2_DEMO }}
+          C: ${{ secrets.T1_D2D_NOT_MADE }}
+        run: |
+          yn() { if [ -n "$1" ]; then echo yes; else echo no; fi; }
+          echo "::notice title=t1-d2d plain job::F1_DEMO $(yn "$A"), D2_DEMO $(yn "$B"), T1_D2D_NOT_MADE $(yn "$C"), event ${GITHUB_EVENT_NAME}, ref ${GITHUB_REF}"
+  env-job:
+    if: github.repository == 'iitexo-test-a/pub-a2' && (github.event_name == 'push' || startsWith(github.event.comment.body, 't1-d2d look'))
+    runs-on: ubuntu-latest
+    environment: t1-d2d-env
+    steps:
+      - env:
+          A: ${{ secrets.F1_DEMO }}
+          B: ${{ secrets.D2_DEMO }}
+          C: ${{ secrets.T1_D2D_NOT_MADE }}
+        run: |
+          yn() { if [ -n "$1" ]; then echo yes; else echo no; fi; }
+          echo "::notice title=t1-d2d environment job::F1_DEMO $(yn "$A"), D2_DEMO $(yn "$B"), T1_D2D_NOT_MADE $(yn "$C"), event ${GITHUB_EVENT_NAME}, ref ${GITHUB_REF}"
