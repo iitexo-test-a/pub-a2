@@ -1,5 +1,6 @@
 merge_protections_settings:
-  auto_merge_conditions: true
+  auto_merge_conditions:
+    - author = iitexoB
 merge_protections:
   - name: CI and review
     if:
@@ -12,4 +13,3 @@ merge_protections:
       - files ~= ^package/
     success_conditions:
       - files ~= CHANGELOG.md
-      - author = iitexoB
